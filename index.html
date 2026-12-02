@@ -1140,7 +1140,9 @@ const COMPITO={title:"Compito del 4 dicembre",date:"2026-12-04",
   topics:["base","count","someany","cont","howmuch","rev","have","be","hb","s","tags","poss","whose","gen","possp","would","dial","trad"]};
 try{const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S,JSON.parse(raw));}catch(e){}
 S.ok=S.ok||{}; S.tests=S.tests||[]; S.sres=S.sres||{}; S.sdone=S.sdone||{};
-const SCHEDE=["base","count","someany","cont","howmuch","rev","have","hb","s","tags","poss","whose","gen","possp","would","dial","trad"];
+let SEC="c";
+const SCHEDE_B=["base","pron","be","art","plur","demo","adj","qw","poss","there","have","ptime","pplace"];
+const SCHEDE=["count","someany","cont","howmuch","rev","have","hb","s","tags","poss","whose","gen","possp","would","dial","trad"];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
 const ALLQ=[];
@@ -1228,6 +1230,16 @@ function showQ(q){
   return d+s.replace(/^([A-Z]): /,"<b>$1:</b> ");
 }
 const EASY={
+ pron:"In italiano spesso non diciamo chi fa la cosa (è stanca). In inglese il soggetto si dice sempre: She is tired. I pronomi soggetto vanno prima del verbo; quelli complemento (me, him, her, us, them) vanno dopo il verbo o dopo parole come for, with, at.",
+ be:"To be è «essere» e ha solo tre forme: am con I, is con una persona o cosa sola, are con tutti gli altri. Per la negativa aggiungi not; per la domanda sposta il verbo davanti al soggetto; nella risposta breve ripeti lo stesso verbo: Are you…? Yes, I am.",
+ art:"A e an vogliono dire «un, una»: an si usa quando la parola dopo comincia con un suono di vocale (an apple). The vuol dire il, lo, la, i, gli, le, tutti insieme. Con i mestieri serve sempre a: She's a doctor.",
+ plur:"Quasi sempre il plurale si fa con -s. Le parole che finiscono con un suono che «fischia» (s, sh, ch, x) prendono -es; consonante + y diventa -ies. Poi ci sono pochi irregolari da imparare a memoria, come man → men e child → children.",
+ demo:"This e these indicano cose vicine (questo, questi); that e those cose lontane (quello, quelli). Le due parole lunghe, these e those, sono per il plurale.",
+ adj:"In inglese l'aggettivo va sempre prima del nome (a red car) e non cambia mai: niente femminile, niente plurale. Per il tempo si comincia sempre con It's: It's sunny, It's cold.",
+ qw:"Le parole per le domande sono quasi tutte con wh-: who (chi), what (che cosa), where (dove), when (quando); how vuol dire come. Dopo la parola della domanda viene il verbo e poi il soggetto: Where are you from?",
+ there:"There is vuol dire «c'è» e si usa per una cosa sola; there are vuol dire «ci sono» per più cose. Nelle domande si scambiano di posto: Is there…? Are there…? Con le frasi negative e le domande usi any, con le affermative some.",
+ ptime:"Pensa a una piramide: in cima c'è at per l'ora precisa (at 8 o'clock), in mezzo on per i giorni (on Monday), alla base in per i periodi lunghi come mesi, anni e stagioni (in July, in summer).",
+ pplace:"In vuol dire dentro, on sopra e appoggiato, at in un punto preciso o in un posto dove fai qualcosa (at school, at home). To indica il movimento verso un posto. Alcune espressioni si imparano così come sono: on the left, in bed, on TV.",
  base:"Prima di scegliere il verbo chiediti chi fa la cosa, e cambialo con il pronome: my parents → they. Poi guarda la tabella: he, she, it vogliono is e has; tutti gli altri are e have; I vuole am.",
  trad:"Per tradurre parti dal soggetto, che in inglese c'è sempre, poi il verbo. Nelle domande il verbo salta davanti. Usa le parole come tessere: prova, rileggi, e chiediti se il verbo va d'accordo con il soggetto.",
  count:"Chiediti: posso dire «uno, due, tre…» con questa parola? Le sedie sì (one chair, two chairs). L'acqua no: puoi contare le bottiglie d'acqua, l'acqua da sola resta una massa unica. Le parole che non si contano non hanno mai la -s e non vogliono a/an.",
@@ -1422,6 +1434,7 @@ function home(){
   const wc=weakCount();
   app.innerHTML=`
   ${daysLeft()>=0?`<button class="big comp" onclick="compitoPage()"><b>📌 ${COMPITO.title}</b><span>${dlText()} · pronta al ${readiness(COMPITO.topics)}%</span></button>`:""}
+  <button class="big" style="background:#e4eee8" onclick="schedePage()"><b>📒 Le schede</b><span>La base e il compito, esercizi in ordine</span></button>
   <button class="big" onclick="startDaily()"><b>Allenamento di oggi</b><span>8 domande, 5 minuti${daysLeft()>=0?", sugli argomenti del compito":""}</span></button>
   <div class="grid">
     <button class="tile" onclick="rulesList()"><b>📖 Le regole</b><span>Da consultare anche per i compiti</span></button>
@@ -1464,7 +1477,7 @@ function compitoPage(){
     <div style="flex:1"><b>Sei pronta al ${readiness(COMPITO.topics)}%</b><div class="bar"><i style="width:${readiness(COMPITO.topics)}%"></i></div>
     <small class="muted">${lastT?"Ultima simulazione: "+(lastT.n?lastT.ok+" giuste su "+lastT.n:"fatta")+" ("+fmtD(lastT.d)+")":"Nessuna simulazione ancora"}</small></div>
   </div>
-  <button class="big" style="background:#e4eee8" onclick="schedePage()"><b>📒 Le schede</b><span>Esercizi in ordine, dalla scheda 0 alla 16</span></button>
+  <button class="big" style="background:#e4eee8" onclick="schedePage()"><b>📒 Le schede</b><span>La base e il compito, esercizi in ordine</span></button>
   <button class="big" onclick="startCompito()"><b>Allenamento compito</b><span>8 domande, partendo da quelle che sbagli di più</span></button>
   <div class="grid">
     <button class="tile" onclick="startTopic('dial')"><b>💬 Dialoghi</b><span>Cosa viene dopo?</span></button>
@@ -1495,24 +1508,36 @@ function sendReport(){
 }
 
 /* ---------- schede ---------- */
+function schedaLabel(id,sec){
+  if(sec==="b"&&SCHEDE_B.includes(id)) return "Base "+(SCHEDE_B.indexOf(id)+1);
+  if(SCHEDE.includes(id)) return "Compito "+(SCHEDE.indexOf(id)+1);
+  return "Base "+(SCHEDE_B.indexOf(id)+1);
+}
+function schedaRow(id,sec){
+  const t=TBYID[id],n=t.qs.length,r=S.sres[id]||0;
+  return `<button onclick="schedaMenu('${id}','${sec}')"><span style="flex:1"><b>${schedaLabel(id,sec)} · ${t.t}</b><span class="sub">${n} esercizi${S.sdone[id]?" · ✅ finita":r?" · arrivata all'es. "+(r+1):""}</span><div class="bar"><i style="width:${S.sdone[id]?100:Math.round(r/n*100)}%"></i></div></span><span>›</span></button>`;
+}
 function schedePage(){
   topbar(false);
-  app.innerHTML=`<button class="back" onclick="compitoPage()">‹ Compito</button><h2>Le schede</h2>
-  <p class="muted">Le schede da 1 a 15 hanno lo stesso numero della regola sul foglio. La 0 è la base, la 16 le traduzioni. Gli esercizi sono sempre nello stesso ordine.</p>
-  <div class="list">${SCHEDE.map((id,k)=>{const t=TBYID[id],n=t.qs.length,r=S.sres[id]||0;
-    return `<button onclick="schedaMenu('${id}')"><span style="flex:1"><b>Scheda ${k} · ${t.t}</b><span class="sub">${n} esercizi${S.sdone[id]?" · ✅ finita":r?" · arrivata all'es. "+(r+1):""}</span><div class="bar"><i style="width:${S.sdone[id]?100:Math.round(r/n*100)}%"></i></div></span><span>›</span></button>`;}).join("")}</div>`;
+  app.innerHTML=`<button class="back" onclick="home()">‹ Home</button><h2>Le schede</h2>
+  <p class="muted">Gli esercizi di ogni scheda sono sempre nello stesso ordine.</p>
+  <h3>Sezione 1 · La base</h3><p class="muted" style="margin-top:0"><small>Dai pronomi alle preposizioni, come nella dispensa.</small></p>
+  <div class="list">${SCHEDE_B.map(id=>schedaRow(id,"b")).join("")}</div>
+  <h3>Sezione 2 · Il compito</h3><p class="muted" style="margin-top:0"><small>Stesso numero della regola sul foglio del compito. La 16 sono le traduzioni.</small></p>
+  <div class="list">${SCHEDE.map(id=>schedaRow(id,"c")).join("")}</div>`;
 }
-function schedaMenu(id){
-  const k=SCHEDE.indexOf(id), t=TBYID[id], r=S.sres[id]||0;
+function schedaMenu(id,sec){
+  const t=TBYID[id], r=S.sres[id]||0;
   topbar(false);
-  app.innerHTML=`<button class="back" onclick="schedePage()">‹ Le schede</button><h2>Scheda ${k} · ${t.t}</h2>
+  app.innerHTML=`<button class="back" onclick="schedePage()">‹ Le schede</button><h2>${schedaLabel(id,sec)} · ${t.t}</h2>
   <div class="card"><p>${t.qs.length} esercizi. Se hai dubbi, prima rileggi la regola.</p>
-  <div class="row">${r?`<button class="btn" onclick="startScheda('${id}',${r})">Riprendi dall'esercizio ${r+1}</button>`:""}
-  <button class="btn ${r?"ghost":""}" onclick="startScheda('${id}',0)">${r?"Ricomincia da capo":"Inizia la scheda"}</button>
+  <div class="row">${r?`<button class="btn" onclick="startScheda('${id}',${r},'${sec}')">Riprendi dall'esercizio ${r+1}</button>`:""}
+  <button class="btn ${r?"ghost":""}" onclick="startScheda('${id}',0,'${sec}')">${r?"Ricomincia da capo":"Inizia la scheda"}</button>
   <button class="btn ghost" onclick="rulePage('${id}')">Leggi la regola</button></div></div>`;
 }
-function startScheda(id,from){
+function startScheda(id,from,sec){
   const qs=TBYID[id].qs.slice(from);
+  SEC=sec||"c";
   begin("scheda",qs,id);
 }
 
@@ -1575,7 +1600,7 @@ function startWeak(){
 }
 function begin(mode,qs,topic){
   R={mode,topic,queue:qs.map(q=>({q,again:false})),i:0,pts:0,max:qs.length*10,log:[]};
-  if(mode==="scheda") R.scheda=SCHEDE.indexOf(topic);
+  if(mode==="scheda") R.scheda=schedaLabel(topic,SEC);
   renderQ();
 }
 
@@ -1588,7 +1613,7 @@ function renderQ(){
   <div class="qtop"><span>${R.i+1} / ${total}</span><span>⭐ ${R.pts}</span></div>
   <div class="prog"><i style="width:${(R.i/total)*100}%"></i></div>
   <div class="card">
-    <div class="qtop"><span>${R.mode==="scheda"?`Scheda ${R.scheda} · Esercizio ${q.n}`:tp.t}</span>${it.again?'<span>torna per ripasso</span>':""}</div>
+    <div class="qtop"><span>${R.mode==="scheda"?`${R.scheda} · Esercizio ${q.n}`:tp.t}</span>${it.again?'<span>torna per ripasso</span>':""}</div>
     <p class="ask">${esc(q.ask||tp.ask)}</p>
     ${exBox(q)}
     <div class="q">${showQ(q)}</div>
