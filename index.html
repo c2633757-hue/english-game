@@ -1535,7 +1535,6 @@ function home(){
   app.innerHTML=`
   ${daysLeft()>=0?`<button class="big comp" onclick="compitoPage()"><b>📌 ${COMPITO.title}</b><span>${dlText()} · pronta al ${readiness(COMPITO.topics)}%</span></button>`:""}
   <button class="big" style="background:#f3e9d6" onclick="lezPageB()"><b>🧑‍🏫 Lezione insieme</b><span>14 blocchi da 15, ci si ferma dopo ogni blocco per guardare le risposte</span></button>
-  <button class="big" style="background:#e4eee8" onclick="weeksPage()"><b>📅 Le settimane</b><span>30 esercizi di inglese di base, le risposte si guardano alla fine</span></button>
   <button class="big" onclick="startDaily()"><b>Allenamento di oggi</b><span>8 domande, 5 minuti${daysLeft()>=0?", sugli argomenti del compito":""}</span></button>
   <div class="grid">
     <button class="tile" onclick="rulesList()"><b>📖 Le regole</b><span>Da consultare anche per i compiti</span></button>
